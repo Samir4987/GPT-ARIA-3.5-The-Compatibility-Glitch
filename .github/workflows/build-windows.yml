@@ -42,7 +42,7 @@ jobs:
             -o GPT_Aria_Compatibility_Glitch.exe \
             -lgdi32 -luser32 -lkernel32 -lwinmm -lgdiplus
           file GPT_Aria_Compatibility_Glitch.exe
-          file GPT_Aria_Compatibility_Glitch.exe | grep -E 'PE32 executable.*Intel 80386|PE32.*Intel 80386'
+          file GPT_Aria_Compatibility_Glitch.exe | grep -E 'PE32 executable.*Intel (80386|i386)|PE32.*Intel (80386|i386)'
 
       - name: Package portable game
         working-directory: GPT_Aria_Compatibility_Glitch_Milestone5
