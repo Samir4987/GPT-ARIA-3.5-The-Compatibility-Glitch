@@ -1,0 +1,63 @@
+name: Build Windows 32-bit game
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "GPT_Aria_Compatibility_Glitch_Milestone5/**"
+      - ".github/workflows/build-windows.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install 32-bit Windows cross-compiler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++-mingw-w64-i686-posix zip file
+
+      - name: Verify source and sprite assets
+        working-directory: GPT_Aria_Compatibility_Glitch_Milestone5
+        run: |
+          test -f main.cpp
+          test -d assets/characters
+          count="$(find assets/characters -maxdepth 1 -type f -name '*.png' | wc -l)"
+          echo "Found $count character PNG files"
+          test "$count" -ge 20
+
+      - name: Compile Windows x86 executable
+        working-directory: GPT_Aria_Compatibility_Glitch_Milestone5
+        run: |
+          i686-w64-mingw32-g++ \
+            -std=c++17 -O2 -s \
+            -static -static-libgcc -static-libstdc++ \
+            -mwindows main.cpp \
+            -o GPT_Aria_Compatibility_Glitch.exe \
+            -lgdi32 -luser32 -lkernel32 -lwinmm -lgdiplus
+          file GPT_Aria_Compatibility_Glitch.exe
+          file GPT_Aria_Compatibility_Glitch.exe | grep -E 'PE32 executable.*Intel 80386|PE32.*Intel 80386'
+
+      - name: Package portable game
+        working-directory: GPT_Aria_Compatibility_Glitch_Milestone5
+        run: |
+          mkdir -p ../dist/assets
+          cp GPT_Aria_Compatibility_Glitch.exe ../dist/
+          cp -R assets/characters ../dist/assets/
+          cp README.txt ../dist/
+          cd ../dist
+          zip -r ../GPT-ARIA-Compatibility-Glitch-Windows-x86.zip .
+
+      - name: Upload Windows 32-bit game
+        uses: actions/upload-artifact@v4
+        with:
+          name: GPT-ARIA-Compatibility-Glitch-Windows-x86
+          path: GPT-ARIA-Compatibility-Glitch-Windows-x86.zip
+          if-no-files-found: error
+          retention-days: 14
